@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>⚡ Simulador Profesional - Aerogenerador</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- ===== ENCABEZADO ===== -->
+        <header class="header">
+            <div class="header-left">
+                <h1><span>⚡</span> Aerogenerador</h1>
+                <span class="subtitle">Simulador Profesional</span>
+            </div>
+            <div class="header-right">
+                <span class="badge">Fundamentos de Electromagnetismo</span>
+                <span class="badge version">v2.0</span>
+            </div>
+        </header>
+
+        <!-- ===== MAQUETA + ARDUINO (lado a lado) ===== -->
+        <div class="maqueta-arduino-wrapper">
+            <div class="card maqueta-card">
+                <div class="card-title">🏘️ Ciudad Inteligente</div>
+                <div class="maqueta-container">
+                    <canvas id="maquetaCanvas" width="800" height="500"></canvas>
+                    <div class="maqueta-leyenda">
+                        <span class="leyenda-item"><span class="leyenda-color" style="background:#38bdf8;"></span> Viento</span>
+                        <span class="leyenda-item"><span class="leyenda-color" style="background:#fbbf24;"></span> Aerogenerador</span>
+                        <span class="leyenda-item"><span class="leyenda-color" style="background:#34d399;"></span> Casa con luz</span>
+                        <span class="leyenda-item"><span class="leyenda-color" style="background:#f87171;"></span> Casa sin luz</span>
+                        <span class="leyenda-item"><span class="leyenda-color" style="background:#fb923c;"></span> Línea transmisión</span>
+                    </div>
+                </div>
+                <div class="maqueta-estado">
+                    <span class="estado-item"><span class="estado-dot" style="background:#38bdf8;"></span> Viento: <strong id="estadoVientoTexto">3.0 m/s</strong></span>
+                    <span class="estado-item"><span class="estado-dot" style="background:#fbbf24;"></span> Generación: <strong id="estadoGeneracionTexto">⚡ 2.45 V</strong></span>
+                    <span class="estado-item"><span class="estado-dot" style="background:#34d399;"></span> Casas: <strong id="estadoCasasTexto">2 / 4</strong></span>
+                </div>
+            </div>
+
+            <!-- ===== ARDUINO FÍSICO ===== -->
+            <div class="card arduino-card">
+                <div class="card-title">🔌 Arduino Uno - Protoboard</div>
+                <div class="arduino-container">
+                    <canvas id="arduinoCanvas" width="500" height="500"></canvas>
+                    <div class="arduino-leyenda">
+                        <span class="leyenda-item"><span class="leyenda-color" style="background:#2d7d6f;"></span> Arduino UNO</span>
+                        <span class="leyenda-item"><span class="leyenda-color" style="background:#fbbf24;"></span> Cables activos</span>
+                        <span class="leyenda-item"><span class="leyenda-color" style="background:#a78bfa;"></span> LCD 16x2</span>
+                        <span class="leyenda-item"><span class="leyenda-color" style="background:#34d399;"></span> Sensor V</span>
+                        <span class="leyenda-item"><span class="leyenda-color" style="background:#fb923c;"></span> Sensor A</span>
+                    </div>
+                </div>
+                <div class="arduino-estado">
+                    <span class="estado-item"><span class="estado-dot" style="background:#a78bfa;"></span> Arduino: <strong id="estadoArduinoTexto">📡 Activo</strong></span>
+                    <span class="estado-item"><span class="estado-dot" style="background:#34d399;"></span> LCD: <strong id="estadoLCDTexto">Mostrando datos</strong></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== CONTROLES Y RESULTADOS (responsivo) ===== -->
+        <div class="grid-inferior">
+
+            <!-- ===== CONTROLES ===== -->
+            <div class="controles-section">
+                <div class="card">
+                    <div class="card-title">🌬️ Parámetros</div>
+
+                    <div class="control-group">
+                        <label>Velocidad viento <span class="value" id="velocidadValor">3.0 m/s</span></label>
+                        <input type="range" id="velocidadSlider" min="0" max="15" step="0.1" value="3" />
+                    </div>
+
+                    <div class="control-group">
+                        <label>Ángulo aspas <span class="value" id="anguloValor">15°</span></label>
+                        <div class="angle-selector" id="anguloSelector">
+                            <button class="angle-btn" data-angle="0">0°</button>
+                            <button class="angle-btn active" data-angle="15">15°</button>
+                            <button class="angle-btn" data-angle="30">30°</button>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Espiras (N) <span class="value" id="espirasValor">200</span></label>
+                        <input type="range" id="espirasSlider" min="50" max="500" step="10" value="200" />
+                    </div>
+
+                    <div class="control-group">
+                        <label>Imán (B) <span class="value" id="imanValor">0.8 T</span></label>
+                        <input type="range" id="imanSlider" min="0.1" max="1.5" step="0.05" value="0.8" />
+                    </div>
+
+                    <div class="control-group">
+                        <label>Resistencia <span class="value" id="resistenciaValor">10 Ω</span></label>
+                        <input type="range" id="resistenciaSlider" min="2" max="50" step="1" value="10" />
+                    </div>
+
+                    <div class="control-group">
+                        <label style="font-size:11px; color:#94aecb;">💡 Umbral iluminación <span class="value" id="umbralValor">0.5 V</span></label>
+                        <input type="range" id="umbralSlider" min="0.1" max="5" step="0.1" value="0.5" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== RESULTADOS ===== -->
+            <div class="resultados-section">
+
+                <!-- Medidores -->
+                <div class="card">
+                    <div class="card-title">📊 Medidores</div>
+                    <div class="medidores-grid">
+                        <div class="medidor" style="border-left: 3px solid #38bdf8;">
+                            <div class="medidor-label">Voltaje</div>
+                            <div class="medidor-valor" id="voltajeDisplay">0.00</div>
+                            <div class="medidor-unidad">V</div>
+                        </div>
+                        <div class="medidor" style="border-left: 3px solid #34d399;">
+                            <div class="medidor-label">Corriente</div>
+                            <div class="medidor-valor" id="corrienteDisplay">0.00</div>
+                            <div class="medidor-unidad">A</div>
+                        </div>
+                        <div class="medidor" style="border-left: 3px solid #fbbf24;">
+                            <div class="medidor-label">Potencia</div>
+                            <div class="medidor-valor" id="potenciaDisplay">0.00</div>
+                            <div class="medidor-unidad">W</div>
+                        </div>
+                        <div class="medidor" style="border-left: 3px solid #fb923c;">
+                            <div class="medidor-label">RPM</div>
+                            <div class="medidor-valor" id="rpmDisplay">0</div>
+                            <div class="medidor-unidad">RPM</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Faraday y Eficiencia -->
+                <div class="grid-2col">
+                    <div class="card highlight-card">
+                        <div class="card-title">🧲 Ley de Faraday</div>
+                        <div class="faraday-info">
+                            <div class="formula">ε = −N · ΔΦ / Δt</div>
+                            <div class="formula-detail">Φ = <span id="flujoValor">0.0000</span> Wb</div>
+                            <div class="formula-detail">ε = <span id="femValor">0.00</span> V</div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">🎯 Eficiencia</div>
+                        <div class="eficiencia-container">
+                            <div class="eficiencia-barra">
+                                <div class="eficiencia-fill" id="eficienciaFill" style="width:0%;"></div>
+                            </div>
+                            <div class="eficiencia-texto">
+                                <span id="eficienciaPorcentaje">0.0</span>%
+                            </div>
+                        </div>
+                        <div class="eficiencia-detalle">
+                            <span>Cinética: <strong id="energiaCinética">0.00</strong> W</span>
+                            <span>Eléctrica: <strong id="energiaElectrica">0.00</strong> W</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gráfica -->
+                <div class="card">
+                    <div class="card-title">📈 Voltaje vs. Velocidad del viento</div>
+                    <div class="chart-wrapper">
+                        <canvas id="voltajeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PIE ===== -->
+        <footer class="footer">
+            <p>Proyecto - Fundamentos del Electromagnetismo 2026</p>
+            <p>Holguín · Morante · Muñoz · Panta · Valdivia · Viera</p>
+        </footer>
+    </div>
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script src="js/maqueta.js"></script>
+    <script src="js/chart-config.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
